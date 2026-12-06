@@ -1,86 +1,53 @@
-# Student-Campus-Placement-Predictions
+# Campus Placement Prediction
 
-**Author:** D Gokul Kanna  
+Can academic records and prior work experience help distinguish placed from not-placed students in one campus cohort? This project compares five classifiers on 986 records. A shared validation check finds that random forest, logistic regression, linear SVM and KNN finish within about 1.2 percentage points of one another. That is more useful evidence than naming a winner from five different test sets.
 
----
+**D Gokul Kanna** · [Original report](Report/Placement%20Prediction%20Report%20ML.pdf)
 
-## Project Overview
-This project focuses on **predicting campus placement outcomes for university students** using machine learning. By analyzing historical academic and professional data, this system enables **data-driven decision-making** for universities, recruiters, and students alike.  
+## Data and design
 
-Accurate predictions can:  
-- Help career services identify high-risk students and provide targeted support.  
-- Allow recruiters to focus efforts efficiently.  
-- Assist students in understanding factors impacting their employability.
+The report describes primary data from 986 students at one university in Bengaluru in 2019–2020. In the repository's CSV there are 494 placed and 492 not-placed records. The models use current degree, 10th-, 12th- and undergraduate marks, backlog status and work experience. The original notebooks drop the stream field; the validation check does too so it compares the same set of predictors.
 
----
+The shared check uses five stratified folds. It keeps matching combinations of predictor values in the same fold: the 986 rows contain 949 distinct profiles, but the available fields cannot establish whether matching profiles belong to the same person. Scaling and category encoding are fitted inside each training fold. All models use the same held-out rows, with no tuning on those rows. The comparison includes a majority-class baseline.
 
-## Dataset
-- **Source:** Primary data collected from 986 students (2019–2020)  
-- **Scope:** Students who graduated within the standard time frame  
-- **Features:**  
-  - Stream: Arts, Commerce, Professional, Science  
-  - Current Degree: BVC, BVOC, BSW, BSC, BCOM, BCA, BBA, BA  
-  - Backlogs: Presence of backlog across 6 semesters  
-  - Work Experience: Any prior internships or work  
-  - Placement Status: Placed via campus recruitment or not  
-  - Academic Scores: 10th, 12th, and UG percentages  
+## Shared validation results
 
----
+Each record was predicted once by a model that did not train on its fold. Results below use all held-out predictions. Accuracy is the share predicted correctly; balanced accuracy averages the two classes' recalls; macro F1 weights the two classes equally.
 
-## Objective
-- Predict the **likelihood of student placement** based on academic and experiential factors.  
-- Evaluate multiple machine learning algorithms to determine the **most effective model**.  
-- Provide actionable insights for stakeholders to **improve student outcomes**.  
+| Model | Accuracy | Balanced accuracy | Macro F1 |
+| --- | ---: | ---: | ---: |
+| Random forest | 0.897 | 0.897 | 0.897 |
+| Logistic regression | 0.891 | 0.891 | 0.891 |
+| KNN (65 neighbours) | 0.891 | 0.892 | 0.891 |
+| Linear SVM | 0.885 | 0.885 | 0.885 |
+| Gaussian naive Bayes | 0.812 | 0.812 | 0.809 |
+| Majority-class baseline | 0.474 | 0.473 | 0.468 |
 
----
+The forest led on accuracy in this run; the small gaps are not evidence of a reliably better model. No new student records or individual predictions are published by this check.
 
-## Evaluation Metrics
-- **Accuracy:** For balanced datasets  
-- **Precision, Recall, F1 Score:** Critical for imbalanced scenarios  
-- **Confusion Matrix:** For detailed analysis of True/False Positives and Negatives  
+## Original notebooks
 
----
+| Notebook | Accuracy saved in the notebook |
+| --- | ---: |
+| [Logistic regression](Placement%20Project%20logistic%20regression.ipynb) | 89.90% |
+| [Linear SVM](SVM%20placement%20project.ipynb) | 89.90% |
+| [Random forest](Random%20forest%20placement.ipynb) | 86.87% |
+| [Gaussian naive Bayes](NB%20classifier.ipynb) | 83.84% |
+| [KNN](Placement%20Project%20KNN.ipynb) | 73.74% |
 
-## Algorithms Used
+These are historical single-split results, not the shared-fold results. The notebooks draw separate unseeded 80/20 splits; KNN also compares neighbour settings against its test set. Some saved notebook values differ from the report, including linear SVM (89.90% versus 90.40%) and naive Bayes (83.84% versus 81.81%). The original files are preserved as they are; the shared check does not try to reconcile those historical runs.
 
-| Algorithm | Key Concept | Advantages | Limitations | Accuracy |
-|-----------|------------|------------|-------------|---------|
-| **KNN** | Classification based on nearest neighbors | Simple, interpretable | Slower with high-dimensional data | 73.73% |
-| **Naïve Bayes** | Probabilistic classifier using Bayes’ theorem | Fast, works well with small data | Assumes feature independence | 81.81% |
-| **Random Forest** | Ensemble of decision trees | Handles many features, reduces overfitting | Computation heavy | 86.86% |
-| **Logistic Regression** | Predicts probability of binary outcome | Interpretable, efficient | Assumes independence, sensitive to outliers | 89.89% |
-| **SVM** | Finds optimal hyperplane to separate classes | High-dimensional data handling, robust | Requires parameter tuning | 90.40% |
+## Reproduce the comparison
 
----
+From the repository root in an activated Python 3.12 virtual environment:
 
-## Results
-- **SVM** achieved the **highest accuracy (90.40%)**, making it the most reliable for predicting placements.  
-- Logistic Regression (89.89%) and Random Forest (86.86%) also performed strongly.  
-- KNN (73.73%) and Naïve Bayes (81.81%) provided baseline comparisons.  
+```bash
+python -m pip install -r requirements.txt
+python evaluate.py
+```
 
----
+The script reads the existing CSV and prints aggregate scores. Use `--data PATH` to point to a compatible file you are authorised to use. To explore the original notebooks, open them in Jupyter using the same environment and run their cells from the repository root. They execute with the listed analysis dependencies, but their unseeded splits mean the saved scores will not necessarily repeat.
 
-## Business Implications
-- Universities can proactively **identify students at risk of not getting placed** and offer support programs.  
-- Recruiters can **prioritize candidates likely to succeed**, saving time and resources.  
-- Students gain **data-backed insights** into factors influencing employability, enabling informed decisions on skills development or internships.  
+## Limits
 
----
-
-## Tools & Environment
-- **Programming Language:** Python  
-- **Libraries:** scikit-learn, pandas, numpy, matplotlib, seaborn  
-- **Environment:** Jupyter Notebook / Python IDE  
-
----
-
-## How to Use
-1. Load the dataset into Python.  
-2. Preprocess data (handle missing values, encode categorical variables).  
-3. Train multiple classifiers: KNN, Naïve Bayes, Random Forest, Logistic Regression, SVM.  
-4. Evaluate models using **accuracy, precision, recall, F1-score, and confusion matrix**.  
-5. Compare results and select the most effective model for deployment or analysis.  
-
----
-
-> **Note:** Placement prediction is a strategic decision-making tool; accurate predictions help **universities, recruiters, and students make smarter career choices**.  
+This is retrospective validation on one university cohort, not a forward-year or external test. Transportability, calibration and fairness were not evaluated. Associations between recorded characteristics and placement do not show what would happen if an intervention changed those characteristics. These results should not be used to screen, rank or make decisions about individual students.
